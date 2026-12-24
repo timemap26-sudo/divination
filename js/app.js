@@ -2,6 +2,7 @@ import {TOPICS,SPANS,METHODS,ADVICE,CRISIS,detect,grade,lvl} from './data/topics
 import * as E from './east.js';
 import * as W from './west.js';
 import * as art from './art.js';
+import * as cute from './cute.js';
 import {esc,hash,rnd,YMD,ymd,GAN,ZHI,SX} from './lib.js';
 import {CARDS} from './data/tarot.js';
 import RUNES from './data/runes.js';
@@ -33,20 +34,21 @@ const best=()=>topic.rec.map(M).find(m=>ready(m))||M(topic.rec[0]);
 function drawAsk(){
   $('#topics').innerHTML=TOPICS.map(t=>chip('topic',t.id,t.name,t===topic)).join('');
   $('#spans').innerHTML=Object.entries(SPANS).map(([k,v])=>chip('span',k,v,k===span)).join('');sync()}
+const keeper=id=>`<svg viewBox="0 0 128 112" aria-hidden="true" font-family="'Noto Serif TC',serif"><g transform="translate(47 63) scale(1.16)">${cute.beast(cute.WHO[id],'')}</g><g transform="translate(70 56) scale(.54)">${art.icon(id)}</g></svg>`;
 function sync(){
   $$('[name=topic]').forEach(i=>i.checked=i.value===topic.id);$$('[name=span]').forEach(i=>i.checked=i.value===span);
   const q=$('#q');if(!typed)q.value=topic.q[0];
   $('#samples').innerHTML=topic.q.slice(typed?0:1).map(x=>`<button type="button">${x}</button>`).join('');
   $('#abBox').hidden=!topic.ab;$('#spanBox').hidden=!!topic.only&&topic.id!=='lost'||topic.id==='lost';
   const b=best(),rec=topic.rec.slice(0,3);$('#goBtn').textContent=`用${b.name}起占`;$('#multiBtn').hidden=topic.rec.length<3;
-  $('#recNote').textContent=rec.length>1?`綠色這${rec.length===2?'兩':'三'}種最適合問「${topic.name}」`:'';
+  $('#recNote').textContent=rec.length>1?`黃色這${rec.length===2?'兩':'三'}種最適合問「${topic.name}」`:'';
   const order=[...topic.rec.map(M),...METHODS.filter(m=>!topic.rec.includes(m.id))];
-  $('#grid').innerHTML=order.map(m=>`<button type="button" class="m${rec.includes(m.id)?' rec':''}" data-m="${m.id}"${allowed(m)?'':' disabled'}>${art.mIcon(m.id)}<b>${m.name}</b><small>${allowed(m)?m.by:'不適合這類問題'}</small></button>`).join('');
+  $('#grid').innerHTML=order.map(m=>`<button type="button" class="m${rec.includes(m.id)?' rec':''}" data-m="${m.id}"${allowed(m)?'':' disabled'}>${keeper(m.id)}<b>${m.name}</b><small>${allowed(m)?m.by:'不適合這類問題'}</small></button>`).join('');
   const n=$('#notice'),cr=CRISIS.test(q.value);n.hidden=!cr;
   if(cr)n.innerHTML='聽起來你現在很不好受。這件事不該交給占卜，請先找人說說話：臺灣可撥 <a href="tel:1925">1925 安心專線</a>（24 小時、免付費），或 <a href="tel:1995">1995 生命線</a>；有立即危險請撥 119。'}
 function drawAlm(){const d=new Date(),a=E.almanac(d);
-  $('#disc').innerHTML=art.luopan(HEX.map((_,i)=>CLASSIC[i][0]),a.jq);
-  $('#alm').innerHTML=`<div class="d"><b>${d.getDate()}</b><div>${d.getFullYear()} 年 ${d.getMonth()+1} 月，星期${'日一二三四五六'[d.getDay()]}<small>農曆${a.lunar}，${a.y}年 ${a.day}日，${a.jq}</small></div></div>
+  $('#disc').innerHTML=cute.zodiac(a.jq,a.day[1]);
+  $('#alm').innerHTML=`<div class="d">${cute.face(a.duty,'happy')}<b>${d.getDate()}</b><div>${d.getFullYear()} 年 ${d.getMonth()+1} 月，星期${'日一二三四五六'[d.getDay()]}<small>農曆${a.lunar}，${a.y}年 ${a.day}日，${a.jq}<br>今天${a.duty}值日</small></div></div>
   <div class="yj"><b>宜</b><span>${a.yi.slice(0,8).join('、')||'諸事平平'}</span></div><div class="yj j"><b>忌</b><span>${a.ji.slice(0,8).join('、')||'無'}</span></div><small>財神${a.cai}，喜神${a.xi}<br>沖${a.chong}，吉時${a.hours.join('')}</small>`}
 $('#askForm').addEventListener('change',e=>{if(e.target.name==='topic'){topic=T(e.target.value);span=topic.s;typed=false;sync()}if(e.target.name==='span'){span=e.target.value;sync()}});
 let tm;$('#q').addEventListener('input',()=>{typed=!!$('#q').value.trim();clearTimeout(tm);tm=setTimeout(()=>{const g=detect($('#q').value);if(typed&&g.id&&g.id!==topic.id){topic=T(g.id);span=g.span||topic.s}else if(g.span)span=g.span;sync()},450)});
@@ -57,7 +59,7 @@ $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
 $('#multiBtn').addEventListener('click',()=>start(topic.rec.map(M).filter(ready).slice(0,3).map(m=>m.id)));
 
 /* ---- 起占流程 ---- */
-const flat=s=>`<div class="table">${s}</div>`;
+const flat=s=>`<div class="host">${cute.cat()}</div><div class="table">${s}</div>`;
 async function start(ids){
   const q=$('#q').value.trim()||topic.q[0];if(CRISIS.test(q)){sync();$('#notice').scrollIntoView({block:'center'});return}
   const ab=topic.ab?[$('#optA').value.trim()||'選項 A',$('#optB').value.trim()||'選項 B']:null,my=++run;
@@ -69,7 +71,7 @@ async function start(ids){
   try{
     const casts=[];
     if(ids.length===1){const m=M(ids[0]);st.innerHTML=head(m)+'<div id="box"></div>';const c=await RIT[m.id]($('#box'),ctx,()=>my===run);if(my!==run||!c)return;casts.push(c);if(m.b)ctx.p=me();await need(m.id)}
-    else{st.innerHTML=head()+flat(`<div class="spinner spin">${art.luopan(CLASSIC.map(c=>c[0]),E.almanac(new Date()).jq)}</div><p class="msg">心裡默念你的問題</p>`);await Promise.all([wait(2600),...ids.map(need)]);if(my!==run)return;for(const i of ids)casts.push(AUTO[i](ctx))}
+    else{st.innerHTML=head()+flat(`<div class="spinner spin">${cute.zodiac(E.almanac(new Date()).jq,E.almanac(new Date()).day[1])}</div><p class="msg">心裡默念你的問題</p>`);await Promise.all([wait(2600),...ids.map(need)]);if(my!==run)return;for(const i of ids)casts.push(AUTO[i](ctx))}
     const rec={id:Date.now().toString(36)+rnd(1e6).toString(36),ids,casts,ctx,q};
     const v=evaluate(rec);rec.title=v.title;rec.score=v.score;v.books.forEach(b=>seen.add(b.join(':')));
     logs.unshift(rec);logs=logs.slice(0,300);store.set('logs',logs);store.set('seen',[...seen]);
@@ -82,7 +84,7 @@ const toss=(els,i=0)=>{if(calm)return Promise.resolve();return Promise.all(els.m
 async function birthRit(box,ctx,ok,id){
   await new Promise(res=>{const p=me();if(p&&(id!=='ziwei'||p.time))return res();
     box.innerHTML=`<div class="formcard">${birthForm(p,id==='ziwei'?'紫微斗數要用到出生時辰。不知道時辰的話，可以改用八字。':'')}</div>`;bindBirth(box,()=>res(),id==='ziwei')});
-  if(!ok())return;box.innerHTML=flat(`<div class="spinner spin">${art.luopan(CLASSIC.map(c=>c[0]),E.almanac(new Date()).jq)}</div><p class="msg">正在替${esc(me().name||'你')}排盤</p>`);await Promise.all([wait(2400),need(id)]);return {}}
+  if(!ok())return;box.innerHTML=flat(`<div class="spinner spin">${cute.zodiac(E.almanac(new Date()).jq,E.almanac(new Date()).day[1])}</div><p class="msg">正在替${esc(me().name||'你')}排盤</p>`);await Promise.all([wait(2400),need(id)]);return {}}
 const RIT={
  async yijing(box,ctx,ok){const l=[];box.innerHTML=flat(`<div class="coins">${art.coin(1)+art.coin(0)+art.coin(1)}</div><p class="msg">想著問題，擲六次</p><div class="acts"><button class="main" id="t1">擲第 1 次</button><button class="ghost" id="tall">一次擲完</button></div><div class="build" aria-hidden="true"></div>`);
   const co=$('.coins'),bu=$('.build'),b=$('#t1'),a=$('#tall');let all=false;a.onclick=()=>{all=true;a.disabled=true;if(!b.disabled)b.click()};
@@ -135,12 +137,12 @@ function answer(rec,v){const c=rec.ctx,h=hash(JSON.stringify(rec.casts)+rec.q+(c
 let cur;
 function render(rec,v){cur=rec;const c=rec.ctx,A=answer(rec,v),t=T(c.topic),isDate=rec.ids[0]==='date',l=lvl(v.score),say=isDate?'':c.ab?(v.note||(v.pick===-1?'沒有明顯的高下，選你願意負責的那一個。':'這一邊的阻力比較小，後續發展也比較好。')):v.note?`${A[0]}${v.note}`:A[0];
   let luck='';if(c.span==='day'||c.span==='tomorrow'){const d=new Date(c.ts);if(c.span==='tomorrow')d.setDate(d.getDate()+1);const a=E.almanac(d);luck=`<section><h3>${SPANS[c.span]}的小錦囊</h3><div>依日支五行，開運色是${a.color}，次選${a.color2}。財神在${a.cai}，喜神在${a.xi}。${a.hours.length?`吉時有${a.hours.map(x=>x+'時').join('、')}。`:''}</div></section>`}
-  $('#result').innerHTML=`<article class="slip"><header><div><p class="t">${rec.ids.length>1?'三占合參':M(rec.ids[0]).name}・${t.name}${c.span!=='none'?`・${SPANS[c.span]}`:''}${c.p&&rec.ids.some(i=>M(i).b)&&c.p.name?`・${esc(c.p.name)}`:''}</p><h2>${esc(v.title)}</h2></div>${isDate?'':`<div class="seal l${l}">${grade(v.score)}<small>${v.score} 分</small></div>`}${say?`<p class="say">${say}</p>`:''}</header>
+  $('#result').innerHTML=`<article class="slip"><header><div><p class="t">${rec.ids.length>1?'三占合參':M(rec.ids[0]).name}・${t.name}${c.span!=='none'?`・${SPANS[c.span]}`:''}${c.p&&rec.ids.some(i=>M(i).b)&&c.p.name?`・${esc(c.p.name)}`:''}</p><h2>${esc(v.title)}</h2></div>${isDate?'':`<div class="seal l${l}">${grade(v.score)}<small>${v.score} 分</small></div>`}${say?`<div class="said l${l}">${cute.cat(['happy','','worry'][l])}<p class="say">${say}</p></div>`:''}</header>
   <div class="body">${isDate||c.ab?'':`<div class="dd"><div><b>宜</b>${A[1]}</div><div><b>忌</b>${A[2]}</div></div>`}
-  ${v.rs.length>1?`<div class="sum">${v.rs.map(r=>`<div class="l${lvl(r.score)}"><b>${M(r.id).name}</b><span><i style="width:${r.score}%"></i></span><b>${grade(r.score)} ${r.score}</b></div>`).join('')}</div>${v.rs.map((r,i)=>`<details class="sub"${i?'':' open'}><summary>${M(r.id).name}：${esc(r.title)}</summary><div class="in">${inner(r)}</div></details>`).join('')}`:inner(v.rs[0])}
+  ${v.rs.length>1?`<div class="sum">${v.rs.map(r=>`<div class="l${lvl(r.score)}">${cute.face(cute.WHO[r.id],['happy','','worry'][lvl(r.score)])}<b>${M(r.id).name}</b><span><i style="width:${r.score}%"></i></span><b>${grade(r.score)} ${r.score}</b></div>`).join('')}</div>${v.rs.map((r,i)=>`<details class="sub"${i?'':' open'}><summary>${M(r.id).name}：${esc(r.title)}</summary><div class="in">${inner(r)}</div></details>`).join('')}`:inner(v.rs[0])}
   ${luck}${c.d==='health'?'<p class="facts">身體不舒服請先看醫生，占卜只能提醒你留意，不能診斷。</p>':c.d==='money'?'<p class="facts">占卜不是投資建議，進出場請以自己的功課為準。</p>':''}
   <div class="rate" data-id="${rec.id}"><span>之後回來標記：</span>${rateBtns(rec)}</div></div></article>
-  <div class="tail"><button class="btn" id="newQ">再問一題</button>${isDate?'':'<button class="ghost" id="other">換一種占法問同一題</button>'}<button class="ghost" id="copy">複製結果</button>${navigator.share?'<button class="ghost" id="share">分享</button>':''}</div>`;
+  <div class="tail"><button class="btn" id="newQ">再問一題</button>${isDate?'':'<button class="ghost" id="other">換占法再問</button>'}<button class="ghost" id="copy">複製結果</button>${navigator.share?'<button class="ghost" id="share">分享</button>':''}</div>`;
   $('#newQ').onclick=()=>{location.hash='#ask'};if($('#other'))$('#other').onclick=()=>{topic=T(c.topic);span=c.span;typed=true;$('#q').value=rec.q;sync();location.hash='#ask';setTimeout(()=>$('.methods').scrollIntoView({behavior:'smooth'}),60)};
   const txt=()=>`${rec.q}\n${v.rs.map(r=>`${M(r.id).name}：${r.title}${isDate?'':`（${grade(r.score)}）`}`).join('\n')}\n${say}${isDate||c.ab?'':`\n宜：${A[1]}\n忌：${A[2]}`}\n${location.href.split('#')[0]}`;
   $('#copy').onclick=async e=>{let ok=true;try{await navigator.clipboard.writeText(txt())}catch{ok=false}e.target.textContent=ok?'已複製':'瀏覽器不允許複製';setTimeout(()=>e.target.textContent='複製結果',1800)};
@@ -178,12 +180,12 @@ function entry(k,i){let h='';if(k==='tarot'){const c=CARDS[i];h=`<h2>${c.name}</
 
 /* ---- 紀錄 ---- */
 function drawAcc(){const s={};logs.forEach(l=>{if(l.mark)l.ids.forEach(i=>{(s[i]=s[i]||[0,0])[1]++;if(l.mark==='hit')s[i][0]++})});const a=Object.entries(s).sort((x,y)=>y[1][0]/y[1][1]-x[1][0]/x[1][1]);$('#acc').innerHTML=a.length?a.map(([i,[h,n]])=>`<span>${M(i).name}<b>${Math.round(h/n*100)}%</b> <small>${h}/${n} 次應驗</small></span>`).join(''):'<span>事情有結果之後，回來標記應驗或沒應驗，這裡會統計哪一種占法對你最準。</span>'}
-function drawLog(){$('#log').innerHTML=`<h2>紀錄</h2>`+(logs.length?`<div class="acc" id="acc"></div><ul class="logs">${logs.map(l=>`<li data-id="${l.id}"><span class="gr l${lvl(l.score)}">${l.ids[0]==='date'?'擇日':grade(l.score)}</span><div><a href="#cast" data-o="${l.id}">${esc(l.q)}</a><small>${new Date(l.ctx.ts).toLocaleDateString('zh-TW')}　${l.ids.map(i=>M(i).name).join('、')}　${esc(l.title)}</small></div><div class="rate">${rateBtns(l)}<button type="button" data-del="${l.id}" aria-label="刪除這筆紀錄">刪除</button></div></li>`).join('')}</ul>`:`<div class="empty"><p>還沒有占卜紀錄。問過的事會存在這裡，方便你日後對照準不準。</p><a class="btn" style="text-decoration:none" href="#ask">問第一件事</a></div>`);
+function drawLog(){$('#log').innerHTML=`<h2>紀錄</h2>`+(logs.length?`<div class="acc" id="acc"></div><ul class="logs">${logs.map(l=>`<li data-id="${l.id}"><span class="gr l${lvl(l.score)}">${l.ids[0]==='date'?'擇日':grade(l.score)}</span><div><a href="#cast" data-o="${l.id}">${esc(l.q)}</a><small>${new Date(l.ctx.ts).toLocaleDateString('zh-TW')}　${l.ids.map(i=>M(i).name).join('、')}　${esc(l.title)}</small></div><div class="rate">${rateBtns(l)}<button type="button" data-del="${l.id}" aria-label="刪除這筆紀錄">刪除</button></div></li>`).join('')}</ul>`:`<div class="empty">${cute.cat()}<p>還沒有占卜紀錄。問過的事會存在這裡，方便你日後對照準不準。</p><a class="btn" style="text-decoration:none" href="#ask">問第一件事</a></div>`);
   if(!logs.length)return;drawAcc();$('.logs').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-del]');if(o){e.preventDefault();reopen(o.dataset.o)}if(d){if(d.dataset.sure){logs=logs.filter(l=>l.id!==d.dataset.del);store.set('logs',logs);drawLog()}else{d.dataset.sure=1;d.textContent='確定刪除'}}}}
-$('#aboutBtn').onclick=()=>{$('#dlgBody').innerHTML=`<h2>算法與出處</h2><dl class="about">${METHODS.map(m=>`<dt>${m.name}</dt><dd>${m.about}</dd>`).join('')}<dt>分數怎麼來</dt><dd>每種占法依自己的規則換算成 8 到 97 分：65 分以上為吉，45 到 64 為中平，更低代表宜守宜緩。三占合參取平均。</dd><dt>亂數</dt><dd>擲錢、抽牌、求籤都用瀏覽器的密碼學亂數，沒有預設好的結果。</dd><dt>資料來源</dt><dd>周易經文校勘取自 wengua-data（CC BY-SA 4.0）；曆法用 lunar-javascript、紫微排盤用 iztro、行星位置用 Astronomy Engine（皆為 MIT 授權）。白話解讀與插圖為本站撰寫繪製。</dd></dl>`;$('#dlg').showModal();$('#dlg').scrollTop=0};
+$('#aboutBtn').onclick=()=>{$('#dlgBody').innerHTML=`<h2>算法與出處</h2><dl class="about">${METHODS.map(m=>`<dt>${m.name}</dt><dd>${m.about}</dd>`).join('')}<dt>分數怎麼來</dt><dd>每種占法依自己的規則換算成 8 到 97 分：65 分以上為吉，45 到 64 為中平，更低代表宜守宜緩。三占合參取平均。</dd><dt>亂數</dt><dd>擲錢、抽牌、求籤都用瀏覽器的密碼學亂數，沒有預設好的結果。</dd><dt>資料來源</dt><dd>周易經文校勘取自 wengua-data（CC BY-SA 4.0）；曆法用 lunar-javascript、紫微排盤用 iztro、行星位置用 Astronomy Engine（皆為 MIT 授權）。六十甲子籤詩已與四個全文來源逐字核對，取多數版本；第 55 籤首句另有「須知進退總言虛」的傳本。白話解讀與插圖為本站撰寫繪製。</dd></dl>`;$('#dlg').showModal();$('#dlg').scrollTop=0};
 
 /* ---- 換頁 ---- */
 function show(v){$$('.view').forEach(x=>x.hidden=x.id!==v);$$('.top nav a').forEach(a=>{const on=a.hash==='#'+v;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 function route(){let v=location.hash.slice(1);if(v==='main')return;if(!['ask','cast','book','log'].includes(v))v='ask';if(v==='cast'&&!$('#stage').innerHTML)v='ask';if(v!=='cast')run++;if(v==='book')drawBook();if(v==='log')drawLog();show(v);window.scrollTo(0,0)}
 addEventListener('hashchange',route);addEventListener('popstate',route);
-drawAlm();drawAsk();route();
+$('#logoCat').innerHTML=cute.face('貓','');drawAlm();drawAsk();route();

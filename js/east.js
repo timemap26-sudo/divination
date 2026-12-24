@@ -191,6 +191,6 @@ export function readDate(c,ctx){
       {h:'怎麼挑出來的',t:`看了未來 90 天，留下黃曆寫著宜「${ev.slice(1).map(tr).join('、')}」的 ${days.length} 天，避開破日${ctx.p?'與沖你生肖的日子':''}，再依黃道日與建除十二神排序。${ctx.p?'':'填了生日之後，會自動避開沖你生肖的日子。'}`}]:[{h:'可以怎麼做',t:'取消「只看週末」，或過一段時間再查。'}]};
 }
 export const almanac=d=>{const L=lunarOf(d,1),z=L.getDayZhi(),w=zhiWx(z),col=['綠、青','紅、紫、粉','黃、棕、米','白、金、銀','黑、藍、灰'];
-  return {lunar:tr(`${L.getMonthInChinese()}月${L.getDayInChinese()}`),y:L.getYearInGanZhi(),m:L.getMonthInGanZhiExact(),day:L.getDayInGanZhi(),sx:SX[zi(L.getYearZhi())],yi:L.getDayYi().map(tr),ji:L.getDayJi().map(tr),
+  return {duty:SX[zi(z)],lunar:tr(`${L.getMonthInChinese()}月${L.getDayInChinese()}`),y:L.getYearInGanZhi(),m:L.getMonthInGanZhiExact(),day:L.getDayInGanZhi(),sx:SX[zi(L.getYearZhi())],yi:L.getDayYi().map(tr),ji:L.getDayJi().map(tr),
     cai:tr(L.getDayPositionCaiDesc()),xi:tr(L.getDayPositionXiDesc()),chong:SX[(zi(z)+6)%12],jq:tr(L.getPrevJieQi(true).getName()),next:tr(L.getNextJieQi().getName()),nextDate:L.getNextJieQi().getSolar().toYmd(),
     hours:L.getTimes().slice(1,12).filter(t=>t.getTianShenLuck()==='吉').map(t=>t.getZhi()),color:col[(w+1)%5],color2:col[w]}};

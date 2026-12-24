@@ -5,20 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>十二占｜易經、塔羅、紫微斗數線上占卜</title>
 <meta name="description" content="問今天、問明年、問感情工作財運健康。十二種占卜法親手起占：易經六爻、梅花易數、塔羅、紫微斗數、八字、星盤、求籤、擲筊、盧恩、小六壬、生命靈數、擇日。">
-<meta name="theme-color" content="#c8321f">
-<meta property="og:title" content="十二占">
-<meta property="og:description" content="心裡有事，問一卦。十二種占卜法，親手擲、親手抽。">
+<meta name="theme-color" content="#ffc4b8">
+<meta property="og:title" content="心裡有事？問問喵半仙｜十二占">
+<meta property="og:description" content="沒排進十二生肖的貓，改行當占卜師了。塔羅、易經、紫微、求籤，十二種占法免費玩。">
+<meta property="og:url" content="https://timemap26-sudo.github.io/divination/">
+<meta property="og:image" content="https://timemap26-sudo.github.io/divination/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="喵半仙坐在生肖轉盤前，旁邊寫著：心裡有事？問問喵半仙">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="十二占">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+Runic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+Runic&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#main">跳到內容</a>
 <header class="top">
-  <a class="logo" href="#ask">十二占</a>
+  <a class="logo" href="#ask"><span id="logoCat"></span>十二占</a>
   <nav aria-label="主選單"><a href="#ask">問事</a><a href="#book">圖鑑</a><a href="#log">紀錄</a><button type="button" id="birthBtn">生辰</button></nav>
 </header>
 <main id="main">
@@ -26,7 +34,7 @@
     <div class="hero">
       <div class="disc" id="disc" aria-hidden="true"></div>
       <form id="askForm" autocomplete="off">
-        <h1>心裡有事，問一卦</h1>
+        <h1>心裡有事？問問喵半仙</h1><p class="lead">沒排進十二生肖的貓，改行當占卜師了。十二種占法，由十二生肖輪流幫忙。</p>
         <fieldset class="topics"><legend>想問哪一方面</legend><div id="topics"></div></fieldset>
         <label class="lab" for="q">你的問題</label>
         <textarea id="q" rows="2" maxlength="120"></textarea>
@@ -38,7 +46,7 @@
       </form>
     </div>
     <div class="alm" id="alm"></div>
-    <div class="methods band"><div class="head"><h2>或是自己挑一種占法</h2><p id="recNote"></p></div><div id="grid"></div></div>
+    <div class="methods band"><div class="head"><h2>想找誰幫忙算？</h2><p id="recNote"></p></div><div id="grid"></div></div>
   </section>
   <section id="cast" class="view" hidden><div id="stage"></div><div id="result" aria-live="polite"></div></section>
   <section id="book" class="view band" hidden></section>
